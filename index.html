@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TITAN OMNI - L'EMPIRE ABSOLU (V5.0)</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@100;300;400;600;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================================
+           SECTION 1 : DESIGN SYSTEM & VARIABLES (Lignes 30-150)
+           ============================================================ */
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #f1d592;
+            --titan-red: #E50914;
+            --bg-deep: #020202;
+            --surface-low: #080808;
+            --surface-mid: #121212;
+            --surface-high: #1c1c1c;
+            --glass: rgba(10, 10, 10, 0.85);
+            --transition-main: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            --card-width: 260px;
+            --card-height: 390px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none !important; }
+        
+        body { 
+            background-color: var(--bg-deep); 
+            color: #fff; 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 20px; }
+
+        /* --- TYPOGRAPHIE --- */
+        h1, h2, h3, .brand { font-family: 'Cinzel', serif; }
+        .fw-900 { font-weight: 900; }
+        .text-gold { color: var(--gold); }
+
+        /* ============================================================
+           SECTION 2 : GATEWAY & AUTH (Lignes 150-250)
+           ============================================================ */
+        #gateway {
+            position: fixed; inset: 0; z-index: 99999;
+            background: radial-gradient(circle at center, #111, #000);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .gate-title { font-size: 5rem; letter-spacing: 25px; color: var(--gold); text-shadow: 0 0 40px rgba(212,175,55,0.3); }
+        
+        .profile-hub { display: flex; gap: 60px; margin-top: 60px; }
+        .p-box { text-align: center; cursor: pointer; transition: var(--transition-main); }
+        .p-box:hover { transform: scale(1.15); }
+        .p-avatar {
+            width: 170px; height: 170px; border-radius: 10px; margin-bottom: 20px;
+            background-size: cover; border: 3px solid transparent; transition: 0.3s;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+        }
+        .p-box:hover .p-avatar { border-color: #fff; box-shadow: 0 0 50px rgba(255,255,255,0.2); }
+        .p-name { font-size: 1.4rem; font-weight: 600; color: #888; transition: 0.3s; }
+        .p-box:hover .p-name { color: #fff; }
+
+        /* ============================================================
+           SECTION 3 : NAVIGATION SYSTEM (Lignes 250-400)
+           ============================================================ */
+        .navbar-titan {
+            position: fixed; top: 0; width: 100%; z-index: 10000;
+            padding: 35px 5%; display: flex; align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+            transition: var(--transition-main);
+        }
+        .navbar-titan.scrolled { padding: 15px 5%; background: var(--glass); backdrop-filter: blur(25px); border-bottom: 1px solid #222; }
+        
+        .brand { font-size: 2.8rem; color: var(--titan-red); text-decoration: none; font-weight: 900; margin-right: 60px; }
+        
+        .nav-links { list-style: none; display: flex; gap: 35px; margin: 0; padding: 0; }
+        .nav-links a { text-decoration: none; color: #ccc; font-weight: 600; font-size: 1rem; transition: 0.3s; letter-spacing: 1px; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.5); }
+
+        /* SEARCH ENGINE UI */
+        .search-engine {
+            position: relative; margin-left: auto; width: 45px; height: 45px;
+            background: rgba(255,255,255,0.08); border-radius: 50px;
+            display: flex; align-items: center; transition: 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+            overflow: hidden; border: 1px solid transparent;
+        }
+        .search-engine.active { width: 480px; background: #000; border-color: var(--gold); }
+        .search-btn { position: absolute; left: 12px; cursor: pointer; color: #fff; font-size: 1.3rem; z-index: 2; }
+        .search-field { width: 100%; border: none; background: transparent; color: #fff; padding: 0 20px 0 50px; opacity: 0; font-size: 1.1rem; }
+        .search-engine.active .search-field { opacity: 1; }
+
+        #search-flyout {
+            position: fixed; top: 100px; right: 5%; width: 480px; max-height: 80vh;
+            background: var(--surface-low); border: 1px solid #333; border-radius: 20px;
+            display: none; overflow-y: auto; padding: 30px; z-index: 10001;
+            box-shadow: 0 50px 100px rgba(0,0,0,1);
+        }
+
+        /* ============================================================
+           SECTION 4 : HERO & CATALOG (Lignes 400-600)
+           ============================================================ */
+        .hero-section { width: 100%; height: 92vh; background: #000; }
+        .h-slide { background-size: cover; background-position: center 10%; display: flex; align-items: center; padding: 0 7%; position: relative; }
+        .h-slide::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, #000 15%, transparent 65%), linear-gradient(to top, #020202 0%, transparent 25%); }
+        .h-content { position: relative; z-index: 10; max-width: 900px; }
+        .h-content h1 { font-size: 6.5rem; font-weight: 900; line-height: 0.9; margin-bottom: 30px; letter-spacing: -3px; }
+        .h-content p { font-size: 1.2rem; color: #aaa; margin-bottom: 45px; max-width: 650px; }
+
+        .catalog-container { margin-top: -160px; position: relative; z-index: 100; padding-bottom: 100px; }
+        .cat-row { margin-bottom: 55px; padding: 0 5%; }
+        .cat-header { font-size: 1.7rem; font-weight: 800; margin-bottom: 25px; display: flex; align-items: center; gap: 20px; }
+        .cat-header i { color: var(--gold); }
+
+        .t-card {
+            width: var(--card-width); height: var(--card-height); border-radius: 12px;
+            background: #111; overflow: hidden; cursor: pointer; transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .t-card:hover { transform: scale(1.15) translateY(-20px); z-index: 500; border-color: var(--gold); box-shadow: 0 30px 60px rgba(0,0,0,1); }
+        .t-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        
+        .card-actions {
+            position: absolute; top: 15px; right: 15px; display: flex; flex-direction: column; gap: 10px; opacity: 0; transition: 0.3s;
+        }
+        .t-card:hover .card-actions { opacity: 1; }
+        .action-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; color: #fff; border: 1px solid #444; }
+        .action-btn:hover { background: var(--titan-red); border-color: var(--titan-red); }
+
+        /* ============================================================
+           SECTION 5 : PLAYER & MODAL (Lignes 600-800)
+           ============================================================ */
+        #modal-engine {
+            position: fixed; inset: 0; z-index: 100000; background: rgba(0,0,0,0.97);
+            display: none; align-items: center; justify-content: center; padding: 40px; backdrop-filter: blur(20px);
+        }
+        .m-frame {
+            width: 100%; max-width: 1350px; height: 85vh; background: #080808; border-radius: 30px;
+            display: flex; border: 1px solid #333; overflow: hidden; box-shadow: 0 0 100px rgba(0,0,0,1);
+        }
+        .m-left { width: 40%; background-size: cover; background-position: center; position: relative; }
+        .m-right { width: 60%; padding: 70px; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; }
+        .m-title { font-size: 4.5rem; font-weight: 900; line-height: 1; margin-bottom: 25px; }
+        .m-desc { font-size: 1.2rem; color: #999; line-height: 1.8; margin-bottom: 45px; }
+
+        #player-ui { position: fixed; inset: 0; z-index: 200000; background: #000; display: none; flex-direction: column; }
+        .p-nav { padding: 25px 50px; background: #050505; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1a1a1a; }
+        .p-frame { flex-grow: 1; }
+        iframe { width: 100%; height: 100%; border: none; }
+        
+        .btn-luxe { 
+            padding: 18px 45px; border-radius: 8px; font-weight: 800; border: none; transition: 0.3s; font-size: 1.1rem;
+            display: inline-flex; align-items: center; gap: 15px; cursor: pointer;
+        }
+        .btn-gold { background: var(--gold); color: #000; }
+        .btn-gold:hover { background: #fff; transform: translateY(-3px); }
+        .btn-outline { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.2); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+
+        /* NOTIFICATIONS */
+        #toaster { position: fixed; bottom: 30px; right: 30px; z-index: 999999; }
+        .toast-msg { background: var(--surface-high); color: #fff; padding: 15px 30px; border-radius: 10px; border-left: 5px solid var(--gold); margin-bottom: 10px; animation: slideInRight 0.5s; }
+
+        @media (max-width: 1000px) {
+            .m-frame { flex-direction: column; height: 95vh; }
+            .m-left, .m-right { width: 100%; }
+            .m-left { height: 350px; }
+            .m-title { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="gateway">
+        <h1 class="gate-title animate__animated animate__zoomIn">TITAN</h1>
+        <div class="profile-hub">
+            <div class="p-box" onclick="launchApp('Majesté')">
+                <div class="p-avatar" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png');"></div>
+                <div class="p-name">MAJESTÉ</div>
+            </div>
+            <div class="p-box" onclick="launchApp('Elite')">
+                <div class="p-avatar" style="background-image: url('https://ih0.redbubble.net/image.618427277.3222/flat,1000x1000,075,f.u1.jpg');"></div>
+                <div class="p-name">ELITE</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="titan-main" style="display:none;">
+        <nav class="navbar-titan" id="nav">
+            <a href="#" class="brand">TITAN</a>
+            <ul class="nav-links">
+                <li><a href="#" class="active" onclick="location.reload()">ACCUEIL</a></li>
+                <li><a href="#" onclick="fetchFilter('movie')">FILMS</a></li>
+                <li><a href="#" onclick="fetchFilter('tv')">SÉRIES</a></li>
+                <li><a href="#" onclick="showWatchlist()">MA LISTE</a></li>
+            </ul>
+            
+            <div class="search-engine" id="searchBar">
+                <i class="fas fa-search search-btn" onclick="toggleSearch()"></i>
+                <input type="text" id="searchInput" class="search-field" placeholder="Rechercher dans l'Empire...">
+            </div>
+            
+            <div id="search-flyout"></div>
+
+            <div class="ms-4"><img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png" width="45" class="rounded border"></div>
+        </nav>
+
+        <section class="hero-section">
+            <div class="swiper heroSwiper h-100">
+                <div class="swiper-wrapper" id="hero-mount"></div>
+            </div>
+        </section>
+
+        <div class="catalog-container" id="catalog-mount"></div>
+    </div>
+
+    <div id="modal-engine">
+        <div class="m-frame animate__animated animate__fadeInUp">
+            <div class="m-left" id="m-poster"></div>
+            <div class="m-right">
+                <h2 class="m-title" id="m-title">---</h2>
+                <div class="d-flex gap-4 mb-4 text-gold fw-bold">
+                    <span id="m-year">2026</span>
+                    <span id="m-rating">⭐ 9.8</span>
+                    <span class="text-white-50">ULTRA HD 8K</span>
+                </div>
+                <p class="m-desc" id="m-desc">---</p>
+                <div class="d-flex gap-4">
+                    <button class="btn-luxe btn-gold" id="btn-m-play"><i class="fas fa-play"></i> LANCEZ LE FLUX</button>
+                    <button class="btn-luxe btn-outline" onclick="closeModal()">RETOUR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="player-ui">
+        <div class="p-nav">
+            <div class="d-flex align-items-center gap-4">
+                <i class="fas fa-arrow-left fs-2" style="cursor:pointer" onclick="closePlayer()"></i>
+                <h3 id="p-title" class="m-0 fw-bold">---</h3>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-dark border-secondary" onclick="setSrv(1)">SRV 1</button>
+                <button class="btn btn-dark border-secondary" onclick="setSrv(2)">SRV 2</button>
+                <button class="btn btn-dark border-secondary" onclick="setSrv(3)">SRV 3</button>
+            </div>
+        </div>
+        <div id="p-mount" class="p-frame"></div>
+    </div>
+
+    <div id="toaster"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        const API_KEY = 'dbfa75b6ecba1e10ef406e790b1afc46';
+        const IMG_ORIG = 'https://image.tmdb.org/t/p/original';
+        let currentMedia = null;
+        let watchlist = JSON.parse(localStorage.getItem('titan_watchlist')) || [];
+
+        const CATS = [
+            {n: "TENDANCES DE LA SEMAINE", u: "/trending/all/week", i: "fa-fire"},
+            {n: "LES PLUS GRANDS SUCCÈS", u: "/movie/popular", i: "fa-star"},
+            {n: "SÉRIES TITAN ORIGINAL", u: "/tv/popular", i: "fa-tv"},
+            {n: "SÉLECTION ANIME", u: "/discover/tv?with_genres=16", i: "fa-khanda"},
+            {n: "ACTION & FRISSONS", u: "/discover/movie?with_genres=28", i: "fa-bolt"},
+            {n: "HORREUR ABSOLUE", u: "/discover/movie?with_genres=27", i: "fa-ghost"},
+            {n: "DRAMES DE LÉGENDE", u: "/discover/movie?with_genres=18", i: "fa-masks-theater"},
+            {n: "K-DRAMA EXCELLENCE", u: "/discover/tv?with_original_language=ko", i: "fa-heart"},
+            {n: "SCIENCE-FICTION", u: "/discover/movie?with_genres=87", i: "fa-rocket"},
+            {n: "COMÉDIES CULTES", u: "/discover/movie?with_genres=35", i: "fa-face-laugh-squint"},
+            {n: "CRIME & MYSTÈRE", u: "/discover/movie?with_genres=80", i: "fa-user-secret"},
+            {n: "DOCUMENTAIRES", u: "/discover/movie?with_genres=99", i: "fa-circle-info"},
+            {n: "HISTOIRE & GUERRE", u: "/discover/movie?with_genres=36", i: "fa-shield-halved"},
+            {n: "SESSION FAMILLE", u: "/discover/movie?with_genres=10751", i: "fa-people-group"},
+            {n: "MEILLEURES NOTES", u: "/movie/top_rated", i: "fa-medal"}
+        ];
+
+        function launchApp(user) {
+            document.getElementById('gateway').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('gateway').style.display = 'none';
+                document.getElementById('titan-main').style.display = 'block';
+                notify(`Bienvenue dans votre Empire, ${user}`);
+                initApp();
+            }, 800);
+        }
+
+        async function initApp() {
+            await loadHero();
+            await loadCatalog();
+            setupSearch();
+        }
+
+        async function loadHero() {
+            const res = await fetch(`https://api.themoviedb.org/3/trending/all/day?api_key=${API_KEY}&language=fr-FR`);
+            const data = await res.json();
+            const mount = document.getElementById('hero-mount');
+            
+            data.results.slice(0, 10).forEach(m => {
+                const type = m.title ? 'movie' : 'tv';
+                mount.innerHTML += `
+                    <div class="swiper-slide h-slide" style="background-image:url(${IMG_ORIG + m.backdrop_path})">
+                        <div class="h-content animate__animated animate__fadeInLeft">
+                            <h1>${m.title || m.name}</h1>
+                            <p>${m.overview}</p>
+                            <div class="d-flex gap-4">
+                                <button class="btn-luxe btn-gold" onclick="openPlayer(${m.id}, '${(m.title||m.name).replace(/'/g, "\\'")}', '${type}')"><i class="fas fa-play"></i> LECTURE</button>
+                                <button class="btn-luxe btn-outline" onclick="openModal(${m.id}, '${type}')"><i class="fas fa-plus"></i> EN SAVOIR PLUS</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            new Swiper('.heroSwiper', { loop: true, autoplay: { delay: 6000 }, effect: 'fade' });
+        }
+
+        async function loadCatalog() {
+            const mount = document.getElementById('catalog-mount');
+            for (let cat of CATS) {
+                const row = document.createElement('div');
+                row.className = 'cat-row';
+                const gridId = `id-${Math.random().toString(36).substr(2, 9)}`;
+                row.innerHTML = `<h3 class="cat-header"><i class="fas ${cat.i}"></i> ${cat.n}</h3>
+                                <div class="swiper" id="${gridId}"><div class="swiper-wrapper"></div></div>`;
+                mount.appendChild(row);
+
+                fetch(`https://api.themoviedb.org/3${cat.u}${cat.u.includes('?') ? '&' : '?'}api_key=${API_KEY}&language=fr-FR`)
+                .then(r => r.json()).then(data => {
+                    const wrapper = row.querySelector('.swiper-wrapper');
+                    data.results.forEach(m => {
+                        if (!m.poster_path) return;
+                        const card = document.createElement('div');
+                        card.className = 'swiper-slide t-card';
+                        card.innerHTML = `
+                            <img src="https://image.tmdb.org/t/p/w500${m.poster_path}" loading="lazy">
+                            <div class="card-actions">
+                                <div class="action-btn" onclick="toggleWatchlist(${m.id}, event)"><i class="fas fa-bookmark"></i></div>
+                                <div class="action-btn" onclick="openModal(${m.id}, '${m.title ? 'movie' : 'tv'}', event)"><i class="fas fa-eye"></i></div>
+                            </div>`;
+                        card.onclick = () => openModal(m.id, m.title ? 'movie' : 'tv');
+                        wrapper.appendChild(card);
+                    });
+                    new Swiper(`#${gridId}`, { slidesPerView: 'auto', spaceBetween: 20, freeMode: true });
+                });
+            }
+        }
+
+        function toggleSearch() {
+            const bar = document.getElementById('searchBar');
+            bar.classList.toggle('active');
+            if(bar.classList.contains('active')) document.getElementById('searchInput').focus();
+        }
+
+        function setupSearch() {
+            const input = document.getElementById('searchInput');
+            const flyout = document.getElementById('search-flyout');
+
+            input.oninput = async (e) => {
+                const q = e.target.value;
+                if(q.length < 2) { flyout.style.display = 'none'; return; }
+                const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${API_KEY}&query=${q}&language=fr-FR`);
+                const data = await res.json();
+                flyout.innerHTML = '';
+                flyout.style.display = 'block';
+                data.results.slice(0, 10).forEach(m => {
+                    if(!m.poster_path) return;
+                    const div = document.createElement('div');
+                    div.className = 'd-flex gap-4 mb-4 align-items-center hover-gold';
+                    div.style.cursor = 'pointer';
+                    div.innerHTML = `<img src="https://image.tmdb.org/t/p/w92${m.poster_path}" width="60" class="rounded">
+                                    <div><div class="fw-bold">${m.title || m.name}</div><div class="small text-white-50">${(m.release_date || m.first_air_date || '').split('-')[0]}</div></div>`;
+                    div.onclick = () => { openModal(m.id, m.title ? 'movie' : 'tv'); flyout.style.display = 'none'; };
+                    flyout.appendChild(div);
+                });
+            };
+        }
+
+        async function openModal(id, type, event) {
+            if(event) event.stopPropagation();
+            const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${API_KEY}&language=fr-FR`);
+            const m = await res.json();
+            currentMedia = { id, type, title: m.title || m.name };
+
+            document.getElementById('m-poster').style.backgroundImage = `url(${IMG_ORIG + m.poster_path})`;
+            document.getElementById('m-title').innerText = m.title || m.name;
+            document.getElementById('m-year').innerText = (m.release_date || m.first_air_date || '2026').split('-')[0];
+            document.getElementById('m-rating').innerText = `⭐ ${m.vote_average.toFixed(1)} / 10`;
+            document.getElementById('m-desc').innerText = m.overview || "Archives indisponibles.";
+            
+            document.getElementById('btn-m-play').onclick = () => openPlayer(id, m.title || m.name, type);
+            document.getElementById('modal-engine').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('modal-engine').style.display = 'none'; }
+
+        function openPlayer(id, title, type) {
+            closeModal();
+            currentMedia = { id, title, type };
+            document.getElementById('p-title').innerText = title;
+            document.getElementById('player-ui').style.display = 'flex';
+            setSrv(1);
+        }
+
+        function setSrv(n) {
+            const {id, type} = currentMedia;
+            const p = type === 'tv' ? 'tv' : 'movie';
+            const urls = [
+                `https://vidsrc.to/embed/${p}/${id}`,
+                `https://vidsrc.me/embed/${p}?tmdb=${id}`,
+                `https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1`
+            ];
+            document.getElementById('p-mount').innerHTML = `<iframe src="${urls[n-1]}" allowfullscreen></iframe>`;
+        }
+
+        function closePlayer() { document.getElementById('player-ui').style.display = 'none'; document.getElementById('p-mount').innerHTML = ""; }
+
+        function toggleWatchlist(id, event) {
+            event.stopPropagation();
+            if(watchlist.includes(id)) {
+                watchlist = watchlist.filter(i => i !== id);
+                notify("Retiré de votre liste");
+            } else {
+                watchlist.push(id);
+                notify("Ajouté à votre liste !");
+            }
+            localStorage.setItem('titan_watchlist', JSON.stringify(watchlist));
+        }
+
+        function notify(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast-msg';
+            t.innerText = msg;
+            document.getElementById('toaster').appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        window.onscroll = () => { document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 100); };
+    </script>
+</body>
+</html>
